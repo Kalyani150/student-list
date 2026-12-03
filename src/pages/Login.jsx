@@ -96,13 +96,11 @@ function SignInForm({ idLabel, idType, idPlaceholder, idAutoComplete, onSubmit }
   );
 }
 
-const TABS = [
-  { id: 'student', label: 'Student' },
-  { id: 'admin', label: 'Admin' },
-];
+// The admin sign-in lives at its own address (/admin) and is not linked from the student page.
+const isAdminPath = () => ['/admin', '/admin/'].includes(window.location.pathname.toLowerCase());
 
 export default function Login({ onLogin }) {
-  const [role, setRole] = useState('student');
+  const [role] = useState(() => (isAdminPath() ? 'admin' : 'student'));
   const [studentView, setStudentView] = useState('login'); // 'login' | 'register'
   const registering = role === 'student' && studentView === 'register';
 
@@ -149,22 +147,6 @@ export default function Login({ onLogin }) {
               <p className="font-bold leading-tight">EduAdmin</p>
               <p className="text-xs text-slate-500">Student Management</p>
             </div>
-          </div>
-
-          <div role="tablist" aria-label="Sign in as" className="mb-8 grid grid-cols-2 rounded-lg bg-slate-200/70 p-1">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={role === t.id}
-                onClick={() => setRole(t.id)}
-                className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
-                  role === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
           </div>
 
           <h1 className="text-2xl font-semibold">{heading}</h1>
