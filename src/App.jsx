@@ -130,7 +130,7 @@ function AdminPanel({ username, onLogout }) {
       />
 
       <div className="lg:pl-64">
-        <Topbar title={TITLES[page]} onOpenMenu={() => setMenuOpen(true)} username={username} onLogout={onLogout} />
+        <Topbar title={TITLES[page]} onOpenMenu={() => setMenuOpen(true)} username={username} />
 
         <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
           {page === 'dashboard' && (

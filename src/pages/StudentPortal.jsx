@@ -264,7 +264,6 @@ export default function StudentPortal({ name, onLogout }) {
           onOpenMenu={() => setMenuOpen(true)}
           username={displayName}
           roleLabel="Student"
-          onLogout={onLogout}
         />
 
         <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
