@@ -190,7 +190,7 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
         ) : (
           <>
             {/* One table for every screen size. On narrow screens it scrolls sideways,
-                with the student column and the actions pinned so they stay visible. */}
+                with the student column pinned so it stays visible. */}
             <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-400 md:hidden">Swipe the table sideways to see all columns →</p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
@@ -207,7 +207,7 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                         {c.label}
                       </th>
                     ))}
-                    <th className="sticky right-0 z-10 bg-slate-50 px-3 py-3 text-right sm:px-4 uppercase tracking-wider shadow-[-1px_0_0_0_var(--color-slate-200)] md:static md:shadow-none">
+                    <th className="px-3 py-3 text-right uppercase tracking-wider sm:px-4">
                       Actions
                     </th>
                   </tr>
@@ -235,7 +235,7 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                         {s.phone || <span className="text-slate-300">—</span>}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDate(s.createdAt)}</td>
-                      <td className="sticky right-0 z-10 bg-white px-1 py-3 shadow-[-1px_0_0_0_var(--color-slate-200)] group-hover:bg-slate-50 sm:px-4 md:static md:shadow-none">
+                      <td className="px-1 py-3 sm:px-4">
                         <RowActions student={s} onEdit={onEdit} onDelete={onDelete} />
                       </td>
                     </tr>
