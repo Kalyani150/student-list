@@ -189,8 +189,7 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
           </div>
         ) : (
           <>
-            {/* One table for every screen size. On narrow screens it scrolls sideways,
-                with the student column pinned so it stays visible. */}
+            {/* One table for every screen size. On narrow screens it scrolls sideways. */}
             <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-400 md:hidden">Swipe the table sideways to see all columns →</p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
@@ -201,7 +200,7 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                       <th
                         key={c.key}
                         className={`whitespace-nowrap px-4 py-3 uppercase tracking-wider ${
-                          c.key === 'name' ? 'sticky left-0 z-10 bg-slate-50 px-3 sm:px-4 shadow-[1px_0_0_0_var(--color-slate-200)] md:static md:shadow-none' : ''
+                          c.key === 'name' ? 'px-3 sm:px-4' : ''
                         }`}
                       >
                         {c.label}
@@ -216,11 +215,9 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                   {visible.map((s, i) => (
                     <tr key={s._id} className="group transition hover:bg-slate-50">
                       <td className="px-3 py-3 text-slate-400 tabular-nums sm:px-4">{from + i}</td>
-                      <td className="sticky left-0 z-10 max-w-[8.5rem] bg-white px-3 py-3 sm:px-4 shadow-[1px_0_0_0_var(--color-slate-200)] group-hover:bg-slate-50 sm:max-w-none md:static md:shadow-none">
+                      <td className="px-3 py-3 sm:px-4">
                         <div className="flex items-center gap-3">
-                          <span className="hidden sm:block">
-                            <Avatar name={s.name} />
-                          </span>
+                          <Avatar name={s.name} />
                           <div className="min-w-0">
                             <p className="truncate font-medium text-slate-900">{s.name}</p>
                             <p className="truncate text-xs text-slate-500">{s.email}</p>
