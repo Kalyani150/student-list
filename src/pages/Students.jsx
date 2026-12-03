@@ -6,7 +6,6 @@ import {
   ChevronRightIcon,
   FunnelIcon,
   PencilIcon,
-  PhoneIcon,
   PlusIcon,
   SearchIcon,
   TrashIcon,
@@ -23,7 +22,7 @@ const COLUMNS = [
   { key: 'age', label: 'Age' },
   { key: 'course', label: 'Course' },
   { key: 'phone', label: 'Phone' },
-  { key: 'createdAt', label: 'Added', className: 'hidden lg:table-cell' },
+  { key: 'createdAt', label: 'Added' },
 ];
 
 // Page numbers to show, e.g. [1, '…', 4, 5, 6, '…', 12], so pagination fits on phones.
@@ -41,7 +40,7 @@ function RowActions({ student, onEdit, onDelete }) {
         onClick={() => onEdit(student)}
         title="Edit"
         aria-label={`Edit ${student.name}`}
-        className="rounded-md p-2 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600"
+        className="rounded-md p-1.5 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600 sm:p-2"
       >
         <PencilIcon className="h-4 w-4" />
       </button>
@@ -49,7 +48,7 @@ function RowActions({ student, onEdit, onDelete }) {
         onClick={() => onDelete(student)}
         title="Delete"
         aria-label={`Delete ${student.name}`}
-        className="rounded-md p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+        className="rounded-md p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 sm:p-2"
       >
         <TrashIcon className="h-4 w-4" />
       </button>
@@ -190,27 +189,38 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
           </div>
         ) : (
           <>
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full text-sm">
+            {/* One table for every screen size. On narrow screens it scrolls sideways,
+                with the student column and the actions pinned so they stay visible. */}
+            <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-400 md:hidden">Swipe the table sideways to see all columns →</p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
                 <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
                   <tr>
-                    <th className="w-12 px-4 py-3">#</th>
+                    <th className="w-10 px-3 py-3 sm:w-12 sm:px-4">#</th>
                     {COLUMNS.map((c) => (
-                      <th key={c.key} className={`px-4 py-3 uppercase tracking-wider ${c.className ?? ''}`}>
+                      <th
+                        key={c.key}
+                        className={`whitespace-nowrap px-4 py-3 uppercase tracking-wider ${
+                          c.key === 'name' ? 'sticky left-0 z-10 bg-slate-50 px-3 sm:px-4 shadow-[1px_0_0_0_var(--color-slate-200)] md:static md:shadow-none' : ''
+                        }`}
+                      >
                         {c.label}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right uppercase tracking-wider">Actions</th>
+                    <th className="sticky right-0 z-10 bg-slate-50 px-3 py-3 text-right sm:px-4 uppercase tracking-wider shadow-[-1px_0_0_0_var(--color-slate-200)] md:static md:shadow-none">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {visible.map((s, i) => (
-                    <tr key={s._id} className="transition hover:bg-slate-50">
-                      <td className="px-4 py-3 text-slate-400 tabular-nums">{from + i}</td>
-                      <td className="px-4 py-3">
+                    <tr key={s._id} className="group transition hover:bg-slate-50">
+                      <td className="px-3 py-3 text-slate-400 tabular-nums sm:px-4">{from + i}</td>
+                      <td className="sticky left-0 z-10 max-w-[8.5rem] bg-white px-3 py-3 sm:px-4 shadow-[1px_0_0_0_var(--color-slate-200)] group-hover:bg-slate-50 sm:max-w-none md:static md:shadow-none">
                         <div className="flex items-center gap-3">
-                          <Avatar name={s.name} />
+                          <span className="hidden sm:block">
+                            <Avatar name={s.name} />
+                          </span>
                           <div className="min-w-0">
                             <p className="truncate font-medium text-slate-900">{s.name}</p>
                             <p className="truncate text-xs text-slate-500">{s.email}</p>
@@ -224,8 +234,8 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                       <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                         {s.phone || <span className="text-slate-300">—</span>}
                       </td>
-                      <td className="hidden whitespace-nowrap px-4 py-3 text-slate-500 lg:table-cell">{formatDate(s.createdAt)}</td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDate(s.createdAt)}</td>
+                      <td className="sticky right-0 z-10 bg-white px-1 py-3 shadow-[-1px_0_0_0_var(--color-slate-200)] group-hover:bg-slate-50 sm:px-4 md:static md:shadow-none">
                         <RowActions student={s} onEdit={onEdit} onDelete={onDelete} />
                       </td>
                     </tr>
@@ -233,30 +243,6 @@ export default function Students({ students, loading, loadError, onRetry, onAdd,
                 </tbody>
               </table>
             </div>
-
-            {/* Mobile list */}
-            <ul className="divide-y divide-slate-100 md:hidden">
-              {visible.map((s) => (
-                <li key={s._id} className="flex items-start gap-3 p-4">
-                  <Avatar name={s.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-slate-900">{s.name}</p>
-                    <p className="truncate text-xs text-slate-500">{s.email}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <CourseBadge course={s.course} />
-                      <span>Age {s.age}</span>
-                    </div>
-                    {s.phone && (
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-                        <PhoneIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                        {s.phone}
-                      </p>
-                    )}
-                  </div>
-                  <RowActions student={s} onEdit={onEdit} onDelete={onDelete} />
-                </li>
-              ))}
-            </ul>
 
             {/* Pagination */}
             <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row">
