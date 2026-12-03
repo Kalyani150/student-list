@@ -1,6 +1,7 @@
+import { initialsOf } from '../utils/format';
 import { ChevronRightIcon, LogoutIcon, MenuIcon } from './Icons';
 
-export default function Topbar({ title, onOpenMenu, username, onLogout }) {
+export default function Topbar({ title, onOpenMenu, username, onLogout, roleLabel = 'Administrator' }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
       <button
@@ -25,11 +26,11 @@ export default function Topbar({ title, onOpenMenu, username, onLogout }) {
 
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-semibold text-white">
-          {(username || 'Admin').slice(0, 2).toUpperCase()}
+          {initialsOf(username)}
         </span>
         <div className="hidden leading-tight sm:block">
           <p className="text-sm font-medium text-slate-900">{username || 'Admin'}</p>
-          <p className="text-xs text-slate-500">Administrator</p>
+          <p className="text-xs text-slate-500">{roleLabel}</p>
         </div>
         <button
           onClick={onLogout}

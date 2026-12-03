@@ -3,7 +3,7 @@ import { BookIcon, CalendarIcon, PlusIcon, UsersIcon, ChevronRightIcon, PhoneIco
 import { Avatar, Card, CourseBadge } from '../components/ui';
 import { formatDate } from '../utils/format';
 
-function StatCard({ icon: Icon, label, value, hint, tone, onClick, action }) {
+export function StatCard({ icon: Icon, label, value, hint, tone, onClick, action, valueClass = 'text-2xl sm:text-3xl' }) {
   return (
     <button
       type="button"
@@ -15,7 +15,7 @@ function StatCard({ icon: Icon, label, value, hint, tone, onClick, action }) {
       <div className="flex w-full flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between">
         <div className="w-full min-w-0">
           <p className="truncate text-xs font-medium text-slate-500 sm:text-sm">{label}</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:mt-2 sm:text-3xl">{value}</p>
+          <p className={`mt-1 truncate font-bold tracking-tight text-slate-900 sm:mt-2 ${valueClass}`}>{value}</p>
         </div>
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11 ${tone}`}>
           <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" />

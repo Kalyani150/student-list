@@ -1,3 +1,4 @@
+import { initialsOf } from '../utils/format';
 import { CapIcon, HomeIcon, LogoutIcon, UsersIcon, XIcon } from './Icons';
 
 const NAV = [
@@ -5,7 +6,7 @@ const NAV = [
   { id: 'students', label: 'Students', icon: UsersIcon },
 ];
 
-function NavContent({ page, onNavigate, studentCount, onClose, username, onLogout }) {
+function NavContent({ page, onNavigate, studentCount, onClose, username, onLogout, nav = NAV, roleLabel = 'Administrator' }) {
   return (
     <div className="flex h-full flex-col bg-slate-900 text-slate-300">
       <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
@@ -25,7 +26,7 @@ function NavContent({ page, onNavigate, studentCount, onClose, username, onLogou
 
       <nav className="flex-1 space-y-1 px-3 py-5">
         <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Main menu</p>
-        {NAV.map(({ id, label, icon: Icon }) => {
+        {nav.map(({ id, label, icon: Icon }) => {
           const active = page === id;
           return (
             <button
@@ -55,11 +56,11 @@ function NavContent({ page, onNavigate, studentCount, onClose, username, onLogou
       <div className="border-t border-white/10 p-4">
         <div className="flex items-center gap-3 rounded-lg bg-white/5 p-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 text-sm font-semibold text-white">
-            {(username || 'Admin').slice(0, 2).toUpperCase()}
+            {initialsOf(username)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">{username || 'Admin'}</p>
-            <p className="truncate text-xs text-slate-400">Administrator</p>
+            <p className="truncate text-xs text-slate-400">{roleLabel}</p>
           </div>
           <button
             onClick={onLogout}
@@ -75,12 +76,12 @@ function NavContent({ page, onNavigate, studentCount, onClose, username, onLogou
   );
 }
 
-export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, onCloseMobile, username, onLogout }) {
+export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, onCloseMobile, username, onLogout, nav, roleLabel }) {
   return (
     <>
       {/* Desktop */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
-        <NavContent page={page} onNavigate={onNavigate} studentCount={studentCount} username={username} onLogout={onLogout} />
+        <NavContent page={page} onNavigate={onNavigate} studentCount={studentCount} username={username} onLogout={onLogout} nav={nav} roleLabel={roleLabel} />
       </aside>
 
       {/* Mobile off-canvas */}
@@ -104,6 +105,8 @@ export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, on
             onClose={onCloseMobile}
             username={username}
             onLogout={onLogout}
+            nav={nav}
+            roleLabel={roleLabel}
           />
         </aside>
       </div>
