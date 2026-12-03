@@ -29,13 +29,15 @@ const monthYear = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { 
 
 function DetailRow({ icon: Icon, label, children }) {
   return (
-    <li className="flex items-center gap-3 px-5 py-3.5">
+    <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
         <Icon className="h-[18px] w-[18px]" />
       </span>
-      <span className="w-20 shrink-0 text-xs font-medium text-slate-500 sm:w-28 sm:text-sm">{label}</span>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{children}</span>
-    </li>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-slate-500">{label}</p>
+        <div className="truncate text-sm font-medium text-slate-900">{children}</div>
+      </div>
+    </div>
   );
 }
 
@@ -55,7 +57,7 @@ function Skeleton() {
 
 function StudentDashboard({ profile, onEdit, onNavigate }) {
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">Welcome back, {profile.name.split(' ')[0]} 👋</h2>
@@ -93,7 +95,7 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
           icon={PhoneIcon}
           label="Phone"
           value={profile.phone}
-          valueClass="truncate text-lg sm:text-xl"
+          valueClass="text-lg leading-snug break-words sm:text-xl"
           hint="Your contact number"
           tone="bg-sky-50 text-sky-600"
           action="Update phone"
@@ -111,9 +113,9 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
             <div>
               <h3 className="font-semibold text-slate-900">My details</h3>
               <p className="text-xs text-slate-500">What the college has on record for you</p>
@@ -125,7 +127,8 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
               <PencilIcon className="h-4 w-4" /> Edit
             </button>
           </div>
-          <ul className="divide-y divide-slate-100">
+          {/* Two columns on wider screens keeps the dashboard within one screen height */}
+          <div className="-mb-px grid grid-cols-1 sm:grid-cols-2">
             <DetailRow icon={UserIcon} label="Full name">{profile.name}</DetailRow>
             <DetailRow icon={MailIcon} label="Email">{profile.email}</DetailRow>
             <DetailRow icon={PhoneIcon} label="Phone">{profile.phone}</DetailRow>
@@ -133,31 +136,32 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
             <DetailRow icon={BookIcon} label="Course">
               <CourseBadge course={profile.course} />
             </DetailRow>
-          </ul>
+            <DetailRow icon={CalendarIcon} label="Member since">{formatDate(profile.createdAt)}</DetailRow>
+          </div>
         </Card>
 
         <Card>
-          <div className="border-b border-slate-200 px-5 py-4">
+          <div className="border-b border-slate-200 px-5 py-3.5">
             <h3 className="font-semibold text-slate-900">Account</h3>
             <p className="text-xs text-slate-500">Your sign-in and record history</p>
           </div>
-          <div className="flex items-center gap-3 px-5 py-4">
-            <Avatar name={profile.name} size="h-12 w-12 text-base" />
+          <div className="flex items-center gap-3 px-5 py-3">
+            <Avatar name={profile.name} size="h-11 w-11 text-base" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-900">{profile.name}</p>
               <p className="truncate text-xs text-slate-500">{profile.email}</p>
             </div>
           </div>
           <ul className="divide-y divide-slate-100 border-t border-slate-100 text-sm">
-            <li className="flex justify-between gap-3 px-5 py-3">
+            <li className="flex justify-between gap-3 px-5 py-2.5">
               <span className="text-slate-500">Role</span>
               <span className="font-medium text-slate-900">Student</span>
             </li>
-            <li className="flex justify-between gap-3 px-5 py-3">
+            <li className="flex justify-between gap-3 px-5 py-2.5">
               <span className="text-slate-500">Registered</span>
               <span className="font-medium text-slate-900">{formatDate(profile.createdAt)}</span>
             </li>
-            <li className="flex justify-between gap-3 px-5 py-3">
+            <li className="flex justify-between gap-3 px-5 py-2.5">
               <span className="text-slate-500">Last updated</span>
               <span className="font-medium text-slate-900">{formatDate(profile.updatedAt)}</span>
             </li>
