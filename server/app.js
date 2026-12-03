@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import studentRoutes from './routes/students.js';
+import studentAuthRoutes from './routes/studentAuth.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { login, me, requireAuth } from './middleware/auth.js';
 
@@ -28,15 +29,18 @@ app.get('/api/health', (req, res) =>
   res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' })
 );
 app.post('/api/auth/login', login);
-app.get('/api/auth/me', requireAuth, me);
-app.use('/api/students', requireAuth, async (req, res, next) => {
+app.get('/api/auth/me', requireAuth(), me);
+
+const withDB = async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (err) {
     next(err);
   }
-}, studentRoutes);
+};
+app.use('/api/auth/student', withDB, studentAuthRoutes);
+app.use('/api/students', requireAuth('admin'), withDB, studentRoutes);
 app.use('/api', notFound); // unknown API routes -> JSON 404
 
 export { notFound, errorHandler };

@@ -1,10 +1,11 @@
 const API = import.meta.env.VITE_API_URL ?? '';
 const KEY = 'eduadmin_session';
 
-// Session = { token, username }, kept in localStorage so a refresh stays signed in.
+// Session = { token, role: 'admin' | 'student', name }, kept in localStorage so a refresh stays signed in.
 export function getSession() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || null;
+    const s = JSON.parse(localStorage.getItem(KEY));
+    return s?.token && s?.role ? s : null;
   } catch {
     return null;
   }
@@ -14,7 +15,7 @@ function saveSession(session) {
   try {
     localStorage.setItem(KEY, JSON.stringify(session));
   } catch {
-    /* storage unavailable: session lasts until the tab closes */
+    /* storage unavailable: session lasts until the page reloads */
   }
 }
 
@@ -27,20 +28,31 @@ export function clearSession() {
   window.dispatchEvent(new Event('auth:logout'));
 }
 
-export async function login(username, password) {
+export class AuthError extends Error {
+  constructor(message, errors) {
+    super(message);
+    this.errors = errors; // field -> message (registration validation)
+  }
+}
+
+async function post(path, body) {
   let res;
   try {
-    res = await fetch(`${API}/api/auth/login`, {
+    res = await fetch(`${API}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(body),
     });
   } catch {
-    throw new Error('Cannot reach the server. Please try again.');
+    throw new AuthError('Cannot reach the server. Please try again.');
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || `Sign in failed (${res.status})`);
-  const session = { token: data.token, username: data.username };
+  if (!res.ok) throw new AuthError(data.message || `Request failed (${res.status})`, data.errors);
+  const session = { token: data.token, role: data.role, name: data.name };
   saveSession(session);
   return session;
 }
+
+export const adminLogin = (username, password) => post('/api/auth/login', { username, password });
+export const studentLogin = (email, password) => post('/api/auth/student/login', { email, password });
+export const studentRegister = (details) => post('/api/auth/student/register', details);

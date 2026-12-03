@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Login from './pages/Login';
+import StudentPortal from './pages/StudentPortal';
 import { clearSession, getSession } from './api/auth';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
@@ -220,5 +221,6 @@ export default function App() {
   }, []);
 
   if (!session) return <Login onLogin={setSession} />;
-  return <AdminPanel username={session.username} onLogout={clearSession} />;
+  if (session.role === 'student') return <StudentPortal name={session.name} onLogout={clearSession} />;
+  return <AdminPanel username={session.name} onLogout={clearSession} />;
 }

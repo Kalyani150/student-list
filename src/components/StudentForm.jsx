@@ -1,10 +1,20 @@
 import { useRef, useState } from 'react';
-import { BookIcon, CalendarIcon, MailIcon, PhoneIcon, UserIcon, AlertIcon } from './Icons';
+import { BookIcon, CalendarIcon, LockIcon, MailIcon, PhoneIcon, UserIcon, AlertIcon } from './Icons';
 import CourseSelect from './CourseSelect';
 import { ALLOWED_HINT, LIMITS, SANITIZERS, normalize, validate } from '../utils/validation';
 import { COURSE_GROUPS, COURSES } from '../constants/courses';
 
 const EMPTY = { name: '', email: '', age: '', course: '', phone: '' };
+const PASSWORD_MIN = 8;
+
+const validatePassword = (values) => {
+  const errors = {};
+  if (!values.password) errors.password = 'Password is required';
+  else if (values.password.length < PASSWORD_MIN) errors.password = `Password must be at least ${PASSWORD_MIN} characters`;
+  if (!values.confirm) errors.confirm = 'Please confirm your password';
+  else if (values.password && values.confirm !== values.password) errors.confirm = 'Passwords do not match';
+  return errors;
+};
 
 function Field({ label, name, error, notice, hint, required, icon: Icon, counter, options, onSelect, ...props }) {
   const describedBy = error ? `${name}-error` : notice ? `${name}-notice` : hint ? `${name}-hint` : undefined;
@@ -73,7 +83,9 @@ function Field({ label, name, error, notice, hint, required, icon: Icon, counter
   );
 }
 
-export default function StudentForm({ editing, onSubmit, onCancel }) {
+// withPassword: adds password + confirm fields (student registration).
+export default function StudentForm({ editing, onSubmit, onCancel, withPassword = false, submitLabel }) {
+  const validateAll = (v) => (withPassword ? { ...validate(v), ...validatePassword(v) } : validate(v));
   const [values, setValues] = useState(() =>
     editing
       ? {
@@ -84,7 +96,9 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
           course: COURSES.includes(editing.course) ? editing.course : '',
           phone: editing.phone ?? '',
         }
-      : EMPTY
+      : withPassword
+        ? { ...EMPTY, password: '', confirm: '' }
+        : EMPTY
   );
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
@@ -109,7 +123,7 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
     }
     const next = { ...values, [name]: clean };
     setValues(next);
-    if (touched[name]) setErrors(validate(next));
+    if (touched[name]) setErrors(validateAll(next));
   };
 
   // A dropdown choice is final, so validate it right away
@@ -117,21 +131,21 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
     const next = { ...values, [name]: value };
     setValues(next);
     setTouched((t) => ({ ...t, [name]: true }));
-    setErrors(validate(next));
+    setErrors(validateAll(next));
   };
 
   const markTouched = (name) => {
     setTouched((t) => ({ ...t, [name]: true }));
-    setErrors(validate(values));
+    setErrors(validateAll(values));
   };
 
   const handleBlur = (e) => markTouched(e.target.name);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const clientErrors = validate(values);
+    const clientErrors = validateAll(values);
     setErrors(clientErrors);
-    setTouched(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, true])));
+    setTouched(Object.fromEntries(Object.keys(values).map((k) => [k, true])));
     if (Object.keys(clientErrors).length) {
       document.getElementById(Object.keys(clientErrors)[0])?.focus();
       return;
@@ -140,7 +154,7 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
     setSubmitting(true);
     setFormError('');
     try {
-      await onSubmit(normalize(values));
+      await onSubmit(withPassword ? { ...normalize(values), password: values.password } : normalize(values));
     } catch (err) {
       setFormError(err.message);
       if (err.errors) setErrors((prev) => ({ ...prev, ...err.errors }));
@@ -227,9 +241,34 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
           onSelect={handleSelect('course')}
           onBlur={() => markTouched('course')}
         />
+        {withPassword && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field
+              label="Password"
+              icon={LockIcon}
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+              hint={`At least ${PASSWORD_MIN} characters`}
+              {...fieldProps('password')}
+            />
+            <Field
+              label="Confirm password"
+              icon={LockIcon}
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+              hint="Type the same password again"
+              {...fieldProps('confirm')}
+            />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
+        {onCancel && (
         <button
           type="button"
           onClick={onCancel}
@@ -237,13 +276,14 @@ export default function StudentForm({ editing, onSubmit, onCancel }) {
         >
           Cancel
         </button>
+        )}
         <button
           type="submit"
           disabled={submitting}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
-          {submitting ? 'Saving…' : editing ? 'Save changes' : 'Add student'}
+          {submitting ? 'Saving…' : submitLabel || (editing ? 'Save changes' : 'Add student')}
         </button>
       </div>
     </form>

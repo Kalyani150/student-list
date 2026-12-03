@@ -65,8 +65,18 @@ const studentSchema = new mongoose.Schema(
         message: 'Phone must have 10–15 digits (numbers, spaces, - and a leading + only)',
       },
     },
+    // scrypt hash, set only for students who registered themselves. Never sent to clients.
+    password: { type: String, select: false },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
+  }
 );
 
 export default mongoose.model('Student', studentSchema);

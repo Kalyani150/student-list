@@ -23,9 +23,10 @@ const safeEqual = (a, b) => {
   return crypto.timingSafeEqual(ha, hb);
 };
 
-export function createToken(username) {
+// claims: { sub, role: 'admin' | 'student', name }
+export function createToken(claims) {
   const { secret } = config();
-  const payload = Buffer.from(JSON.stringify({ sub: username, exp: Date.now() + TOKEN_TTL_MS })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ ...claims, exp: Date.now() + TOKEN_TTL_MS })).toString('base64url');
   return `${payload}.${sign(payload, secret)}`;
 }
 
@@ -51,19 +52,36 @@ export function login(req, res) {
   const { username: u = '', password: p = '' } = req.body ?? {};
   const ok = safeEqual(String(u).trim().toLowerCase(), username.toLowerCase()) & safeEqual(p, password);
   if (!ok) return res.status(401).json({ message: 'Invalid username or password' });
-  res.json({ token: createToken(username), username });
+  res.json({ token: createToken({ sub: username, role: 'admin', name: username }), role: 'admin', name: username });
 }
 
-// GET /api/auth/me -> { username } when the token is valid
+// GET /api/auth/me -> the signed-in user's claims
 export function me(req, res) {
-  res.json({ username: req.user.sub });
+  res.json({ role: req.user.role, name: req.user.name });
 }
 
-export function requireAuth(req, res, next) {
+// requireAuth() lets any signed-in user through; requireAuth('admin') only admins.
+export const requireAuth = (role) => (req, res, next) => {
   const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   const user = verifyToken(token);
-  if (!user) return res.status(401).json({ message: 'Please sign in to continue' });
+  if (!user || !user.role) return res.status(401).json({ message: 'Please sign in to continue' });
+  if (role && user.role !== role) return res.status(403).json({ message: 'You do not have access to this page' });
   req.user = user;
   next();
+};
+
+// --- Password hashing (scrypt, built into Node) ---
+export function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('base64url');
+  const hash = crypto.scryptSync(password, salt, 64).toString('base64url');
+  return `scrypt$${salt}$${hash}`;
+}
+
+export function checkPassword(password, stored) {
+  const [scheme, salt, hash] = String(stored || '').split('$');
+  if (scheme !== 'scrypt' || !salt || !hash) return false;
+  const actual = crypto.scryptSync(String(password), salt, 64);
+  const expected = Buffer.from(hash, 'base64url');
+  return expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
 }

@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(url, options = {}) {
+export async function request(url, options = {}) {
   let res;
   try {
     res = await fetch(url, {
