@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { adminLogin, studentLogin, studentRegister } from '../api/auth';
-import { AlertIcon, CapIcon } from '../components/Icons';
+import { adminLogin, forgotPassword, resetPassword, studentLogin, studentRegister } from '../api/auth';
+import { AlertIcon, CapIcon, CheckIcon } from '../components/Icons';
 import StudentForm from '../components/StudentForm';
 
 const YEAR = new Date().getFullYear();
@@ -18,7 +18,19 @@ function ErrorBox({ children }) {
 }
 
 // Shared sign-in form: admin uses a username, students use their email.
-function SignInForm({ idLabel, idType, idPlaceholder, idAutoComplete, onSubmit }) {
+function SuccessBox({ children }) {
+  return (
+    <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+const PRIMARY_BTN =
+  'flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60';
+
+function SignInForm({ idLabel, idType, idPlaceholder, idAutoComplete, onSubmit, onForgot }) {
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -62,9 +74,16 @@ function SignInForm({ idLabel, idType, idPlaceholder, idAutoComplete, onSubmit }
       </div>
 
       <div>
-        <label htmlFor="signin-password" className="mb-1.5 block text-sm font-medium text-slate-700">
-          Password
-        </label>
+        <div className="mb-1.5 flex items-center justify-between">
+          <label htmlFor="signin-password" className="block text-sm font-medium text-slate-700">
+            Password
+          </label>
+          {onForgot && (
+            <button type="button" onClick={onForgot} className="text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+              Forgot password?
+            </button>
+          )}
+        </div>
         <div className="relative">
           <input
             id="signin-password"
@@ -96,21 +115,156 @@ function SignInForm({ idLabel, idType, idPlaceholder, idAutoComplete, onSubmit }
   );
 }
 
+// Step 1 of a reset: ask for the email and send the link.
+function ForgotForm() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return setError('Please enter your email.');
+    setBusy(true);
+    setError('');
+    try {
+      setSent((await forgotPassword(email.trim())).message);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (sent) return <SuccessBox>{sent}</SuccessBox>;
+
+  return (
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      {error && <ErrorBox>{error}</ErrorBox>}
+      <div>
+        <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Email
+        </label>
+        <input
+          id="forgot-email"
+          type="email"
+          className={INPUT}
+          autoComplete="email"
+          autoFocus
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+      </div>
+      <button type="submit" disabled={busy} className={PRIMARY_BTN}>
+        {busy ? 'Sending…' : 'Send reset link'}
+      </button>
+    </form>
+  );
+}
+
+// Step 2: the page the emailed link opens (/reset-password?token=...).
+function ResetForm({ token, onDone }) {
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < 8) return setError('Password must be at least 8 characters.');
+    if (confirm !== password) return setError('Passwords do not match.');
+    setBusy(true);
+    setError('');
+    try {
+      setDone((await resetPassword(token, password)).message);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <div className="space-y-5">
+        <SuccessBox>{done}</SuccessBox>
+        <button onClick={onDone} className={PRIMARY_BTN}>
+          Go to sign in
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      {error && <ErrorBox>{error}</ErrorBox>}
+      <div>
+        <label htmlFor="reset-password" className="mb-1.5 block text-sm font-medium text-slate-700">
+          New password
+        </label>
+        <input
+          id="reset-password"
+          type="password"
+          className={INPUT}
+          autoComplete="new-password"
+          autoFocus
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="At least 8 characters"
+        />
+      </div>
+      <div>
+        <label htmlFor="reset-confirm" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Confirm new password
+        </label>
+        <input
+          id="reset-confirm"
+          type="password"
+          className={INPUT}
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          placeholder="Type it again"
+        />
+      </div>
+      <button type="submit" disabled={busy} className={PRIMARY_BTN}>
+        {busy ? 'Saving…' : 'Set new password'}
+      </button>
+    </form>
+  );
+}
+
+const resetTokenFromUrl = () =>
+  window.location.pathname.toLowerCase().startsWith('/reset-password')
+    ? new URLSearchParams(window.location.search).get('token') || ''
+    : null;
+
 // The admin sign-in lives at its own address (/admin) and is not linked from the student page.
 const isAdminPath = () => ['/admin', '/admin/'].includes(window.location.pathname.toLowerCase());
 
 export default function Login({ onLogin }) {
   const [role] = useState(() => (isAdminPath() ? 'admin' : 'student'));
-  const [studentView, setStudentView] = useState('login'); // 'login' | 'register'
-  const registering = role === 'student' && studentView === 'register';
+  const [resetToken] = useState(resetTokenFromUrl);
+  // 'login' | 'register' | 'forgot' | 'reset'
+  const [studentView, setStudentView] = useState(() => (resetToken !== null ? 'reset' : 'login'));
+  const view = role === 'admin' ? 'admin' : studentView;
+  const registering = view === 'register';
 
-  const heading = role === 'admin' ? 'Admin sign in' : registering ? 'Create your student account' : 'Student sign in';
-  const subheading =
-    role === 'admin'
-      ? 'Enter your admin credentials to manage student records.'
-      : registering
-        ? 'Fill in your details to register. You can update them later.'
-        : 'Sign in with the email you registered with.';
+  const goToSignIn = () => {
+    window.history.replaceState(null, '', '/');
+    setStudentView('login');
+  };
+
+  const TEXT = {
+    admin: ['Admin sign in', 'Enter your admin credentials to manage student records.'],
+    login: ['Student sign in', 'Sign in with the email you registered with.'],
+    register: ['Create your student account', 'Fill in your details to register. You can update them later.'],
+    forgot: ['Forgot your password?', "Enter your registered email and we'll send you a link to reset it."],
+    reset: ['Choose a new password', 'Enter a new password for your student account.'],
+  };
+  const [heading, subheading] = TEXT[view];
 
   return (
     <div className="flex min-h-screen bg-slate-100 text-slate-900 antialiased">
@@ -164,7 +318,7 @@ export default function Login({ onLogin }) {
               />
             )}
 
-            {role === 'student' && !registering && (
+            {view === 'login' && (
               <>
                 <SignInForm
                   key="student"
@@ -173,6 +327,7 @@ export default function Login({ onLogin }) {
                   idPlaceholder="you@example.com"
                   idAutoComplete="email"
                   onSubmit={async (email, p) => onLogin(await studentLogin(email, p))}
+                  onForgot={() => setStudentView('forgot')}
                 />
                 <p className="mt-6 text-center text-sm text-slate-500">
                   New student?{' '}
@@ -182,6 +337,30 @@ export default function Login({ onLogin }) {
                 </p>
               </>
             )}
+
+            {view === 'forgot' && (
+              <>
+                <ForgotForm />
+                <p className="mt-6 text-center text-sm text-slate-500">
+                  Remembered it?{' '}
+                  <button onClick={() => setStudentView('login')} className="font-semibold text-indigo-600 hover:text-indigo-500">
+                    Back to sign in
+                  </button>
+                </p>
+              </>
+            )}
+
+            {view === 'reset' &&
+              (resetToken ? (
+                <ResetForm token={resetToken} onDone={goToSignIn} />
+              ) : (
+                <div className="space-y-5">
+                  <ErrorBox>This reset link is incomplete. Please request a new one.</ErrorBox>
+                  <button onClick={() => setStudentView('forgot')} className={PRIMARY_BTN}>
+                    Request a new link
+                  </button>
+                </div>
+              ))}
 
             {registering && (
               <>

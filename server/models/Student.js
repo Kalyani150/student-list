@@ -67,12 +67,17 @@ const studentSchema = new mongoose.Schema(
     },
     // scrypt hash, set only for students who registered themselves. Never sent to clients.
     password: { type: String, select: false },
+    // Password reset: sha256 of the emailed token, and when it stops working.
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
   },
   {
     timestamps: true,
     toJSON: {
       transform: (doc, ret) => {
         delete ret.password;
+        delete ret.resetTokenHash;
+        delete ret.resetTokenExpires;
         return ret;
       },
     },

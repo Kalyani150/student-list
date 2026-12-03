@@ -35,7 +35,7 @@ export class AuthError extends Error {
   }
 }
 
-async function post(path, body) {
+async function postJson(path, body) {
   let res;
   try {
     res = await fetch(`${API}${path}`, {
@@ -48,6 +48,11 @@ async function post(path, body) {
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new AuthError(data.message || `Request failed (${res.status})`, data.errors);
+  return data;
+}
+
+async function post(path, body) {
+  const data = await postJson(path, body);
   const session = { token: data.token, role: data.role, name: data.name };
   saveSession(session);
   return session;
@@ -56,3 +61,7 @@ async function post(path, body) {
 export const adminLogin = (username, password) => post('/api/auth/login', { username, password });
 export const studentLogin = (email, password) => post('/api/auth/student/login', { email, password });
 export const studentRegister = (details) => post('/api/auth/student/register', details);
+
+// Password reset (students). Both resolve to { message }.
+export const forgotPassword = (email) => postJson('/api/auth/student/forgot', { email });
+export const resetPassword = (token, password) => postJson('/api/auth/student/reset', { token, password });
