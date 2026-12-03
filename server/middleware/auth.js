@@ -51,7 +51,7 @@ export function login(req, res) {
   }
   const { username: u = '', password: p = '' } = req.body ?? {};
   const ok = safeEqual(String(u).trim().toLowerCase(), username.toLowerCase()) & safeEqual(p, password);
-  if (!ok) return res.status(401).json({ message: 'Invalid username or password' });
+  if (!ok) return res.status(401).json({ message: 'Invalid email or password' });
   res.json({ token: createToken({ sub: username, role: 'admin', name: username }), role: 'admin', name: username });
 }
 

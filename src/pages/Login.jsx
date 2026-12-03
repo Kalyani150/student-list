@@ -156,9 +156,9 @@ export default function Login({ onLogin }) {
             {role === 'admin' && (
               <SignInForm
                 key="admin"
-                idLabel="Username"
-                idType="text"
-                idPlaceholder="admin"
+                idLabel="Email"
+                idType="email"
+                idPlaceholder="admin@example.com"
                 idAutoComplete="username"
                 onSubmit={async (u, p) => onLogin(await adminLogin(u, p))}
               />
