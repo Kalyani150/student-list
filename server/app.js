@@ -4,6 +4,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import studentRoutes from './routes/students.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { login, me, requireAuth } from './middleware/auth.js';
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/student_list';
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
@@ -26,7 +27,9 @@ app.use(express.json());
 app.get('/api/health', (req, res) =>
   res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' })
 );
-app.use('/api/students', async (req, res, next) => {
+app.post('/api/auth/login', login);
+app.get('/api/auth/me', requireAuth, me);
+app.use('/api/students', requireAuth, async (req, res, next) => {
   try {
     await connectDB();
     next();

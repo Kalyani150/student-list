@@ -1,11 +1,11 @@
-import { CapIcon, HomeIcon, UsersIcon, XIcon } from './Icons';
+import { CapIcon, HomeIcon, LogoutIcon, UsersIcon, XIcon } from './Icons';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: HomeIcon },
   { id: 'students', label: 'Students', icon: UsersIcon },
 ];
 
-function NavContent({ page, onNavigate, studentCount, onClose }) {
+function NavContent({ page, onNavigate, studentCount, onClose, username, onLogout }) {
   return (
     <div className="flex h-full flex-col bg-slate-900 text-slate-300">
       <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
@@ -55,24 +55,32 @@ function NavContent({ page, onNavigate, studentCount, onClose }) {
       <div className="border-t border-white/10 p-4">
         <div className="flex items-center gap-3 rounded-lg bg-white/5 p-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 text-sm font-semibold text-white">
-            AD
+            {(username || 'Admin').slice(0, 2).toUpperCase()}
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">Admin</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-white">{username || 'Admin'}</p>
             <p className="truncate text-xs text-slate-400">Administrator</p>
           </div>
+          <button
+            onClick={onLogout}
+            aria-label="Sign out"
+            title="Sign out"
+            className="rounded-md p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+          >
+            <LogoutIcon className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, onCloseMobile }) {
+export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, onCloseMobile, username, onLogout }) {
   return (
     <>
       {/* Desktop */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
-        <NavContent page={page} onNavigate={onNavigate} studentCount={studentCount} />
+        <NavContent page={page} onNavigate={onNavigate} studentCount={studentCount} username={username} onLogout={onLogout} />
       </aside>
 
       {/* Mobile off-canvas */}
@@ -94,6 +102,8 @@ export default function Sidebar({ page, onNavigate, studentCount, mobileOpen, on
             }}
             studentCount={studentCount}
             onClose={onCloseMobile}
+            username={username}
+            onLogout={onLogout}
           />
         </aside>
       </div>

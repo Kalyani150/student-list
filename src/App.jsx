@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import Login from './pages/Login';
+import { clearSession, getSession } from './api/auth';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import Modal from './components/Modal';
@@ -11,7 +13,7 @@ import { createStudent, deleteStudent, getStudents, updateStudent } from './api/
 
 const TITLES = { dashboard: 'Dashboard', students: 'Students' };
 
-export default function App() {
+function AdminPanel({ username, onLogout }) {
   // nav.params can pre-set filters on the target page, e.g. { course: 'MBA' }; nav.id remounts it fresh
   const [nav, setNav] = useState({ page: 'dashboard', params: {}, id: 0 });
   const page = nav.page;
@@ -121,10 +123,12 @@ export default function App() {
         studentCount={students.length}
         mobileOpen={menuOpen}
         onCloseMobile={() => setMenuOpen(false)}
+        username={username}
+        onLogout={onLogout}
       />
 
       <div className="lg:pl-64">
-        <Topbar title={TITLES[page]} onOpenMenu={() => setMenuOpen(true)} />
+        <Topbar title={TITLES[page]} onOpenMenu={() => setMenuOpen(true)} username={username} onLogout={onLogout} />
 
         <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
           {page === 'dashboard' && (
@@ -203,4 +207,18 @@ export default function App() {
       )}
     </div>
   );
+}
+
+export default function App() {
+  const [session, setSession] = useState(getSession);
+
+  // Any 401 from the API (expired token) clears the session and lands here.
+  useEffect(() => {
+    const onLogout = () => setSession(null);
+    window.addEventListener('auth:logout', onLogout);
+    return () => window.removeEventListener('auth:logout', onLogout);
+  }, []);
+
+  if (!session) return <Login onLogin={setSession} />;
+  return <AdminPanel username={session.username} onLogout={clearSession} />;
 }
