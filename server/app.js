@@ -1,0 +1,40 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import studentRoutes from './routes/students.js';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/student_list';
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+
+// Reuse one connection across requests (and across warm serverless invocations).
+let connecting;
+export function connectDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  connecting ??= mongoose.connect(MONGODB_URI).catch((err) => {
+    connecting = undefined;
+    throw err;
+  });
+  return connecting;
+}
+
+const app = express();
+app.use(cors({ origin: CLIENT_ORIGIN }));
+app.use(express.json());
+
+app.get('/api/health', (req, res) =>
+  res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' })
+);
+app.use('/api/students', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+}, studentRoutes);
+app.use('/api', notFound); // unknown API routes -> JSON 404
+
+export { notFound, errorHandler };
+export default app;
