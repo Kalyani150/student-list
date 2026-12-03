@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { adminLogin, forgotPassword, resetPassword, studentLogin, studentRegister } from '../api/auth';
-import { AlertIcon, CapIcon, CheckIcon } from '../components/Icons';
+import { AlertIcon, CapIcon, CheckIcon, XIcon } from '../components/Icons';
 import StudentForm from '../components/StudentForm';
 
 const YEAR = new Date().getFullYear();
@@ -244,7 +244,7 @@ const resetTokenFromUrl = () =>
 // The admin sign-in lives at its own address (/admin) and is not linked from the student page.
 const isAdminPath = () => ['/admin', '/admin/'].includes(window.location.pathname.toLowerCase());
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, notice, onDismissNotice }) {
   const [role] = useState(() => (isAdminPath() ? 'admin' : 'student'));
   const [resetToken] = useState(resetTokenFromUrl);
   // 'login' | 'register' | 'forgot' | 'reset'
@@ -305,6 +305,27 @@ export default function Login({ onLogin }) {
 
           <h1 className="text-2xl font-semibold">{heading}</h1>
           <p className="mt-1 text-sm text-slate-500">{subheading}</p>
+
+          {notice && (
+            <div
+              role="status"
+              className={`mt-6 flex items-start gap-2 rounded-lg border p-3 text-sm ${
+                notice.type === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-amber-200 bg-amber-50 text-amber-800'
+              }`}
+            >
+              {notice.type === 'success' ? (
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : (
+                <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
+              )}
+              <span className="flex-1">{notice.message}</span>
+              <button onClick={onDismissNotice} aria-label="Dismiss" className="opacity-60 hover:opacity-100">
+                <XIcon className="h-4 w-4" />
+              </button>
+            </div>
+          )}
 
           <div className="mt-8">
             {role === 'admin' && (

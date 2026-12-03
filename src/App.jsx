@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Login from './pages/Login';
 import StudentPortal from './pages/StudentPortal';
+import SignOutDialog from './components/SignOutDialog';
 import { clearSession, getSession } from './api/auth';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
@@ -212,15 +213,46 @@ function AdminPanel({ username, onLogout }) {
 
 export default function App() {
   const [session, setSession] = useState(getSession);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [notice, setNotice] = useState(null); // { type: 'success' | 'info', message } shown on the login page
+  const signingOut = useRef(false);
 
-  // Any 401 from the API (expired token) clears the session and lands here.
+  // Fires for a deliberate sign-out and for any 401 from the API (expired session).
   useEffect(() => {
-    const onLogout = () => setSession(null);
+    const onLogout = () => {
+      if (!signingOut.current) setNotice({ type: 'info', message: 'Your session has expired. Please sign in again.' });
+      signingOut.current = false;
+      setConfirmSignOut(false);
+      setSession(null);
+    };
     window.addEventListener('auth:logout', onLogout);
     return () => window.removeEventListener('auth:logout', onLogout);
   }, []);
 
-  if (!session) return <Login onLogin={setSession} />;
-  if (session.role === 'student') return <StudentPortal name={session.name} onLogout={clearSession} />;
-  return <AdminPanel username={session.name} onLogout={clearSession} />;
+  const askSignOut = useCallback(() => setConfirmSignOut(true), []);
+  const cancelSignOut = useCallback(() => setConfirmSignOut(false), []);
+  const signOut = () => {
+    signingOut.current = true;
+    setNotice({ type: 'success', message: 'You have been signed out successfully.' });
+    clearSession();
+    window.scrollTo({ top: 0 });
+  };
+
+  const signIn = (s) => {
+    setNotice(null);
+    setSession(s);
+  };
+
+  if (!session) return <Login onLogin={signIn} notice={notice} onDismissNotice={() => setNotice(null)} />;
+
+  return (
+    <>
+      {session.role === 'student' ? (
+        <StudentPortal name={session.name} onLogout={askSignOut} />
+      ) : (
+        <AdminPanel username={session.name} onLogout={askSignOut} />
+      )}
+      {confirmSignOut && <SignOutDialog onConfirm={signOut} onCancel={cancelSignOut} />}
+    </>
+  );
 }
