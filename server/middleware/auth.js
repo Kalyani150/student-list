@@ -70,18 +70,3 @@ export const requireAuth = (role) => (req, res, next) => {
   req.user = user;
   next();
 };
-
-// --- Password hashing (scrypt, built into Node) ---
-export function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('base64url');
-  const hash = crypto.scryptSync(password, salt, 64).toString('base64url');
-  return `scrypt$${salt}$${hash}`;
-}
-
-export function checkPassword(password, stored) {
-  const [scheme, salt, hash] = String(stored || '').split('$');
-  if (scheme !== 'scrypt' || !salt || !hash) return false;
-  const actual = crypto.scryptSync(String(password), salt, 64);
-  const expected = Buffer.from(hash, 'base64url');
-  return expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
-}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Login from './pages/Login';
-import StudentPortal from './pages/StudentPortal';
 import SignOutDialog from './components/SignOutDialog';
 import { clearSession, getSession } from './api/auth';
 import Sidebar from './components/Sidebar';
@@ -247,11 +246,7 @@ export default function App() {
 
   return (
     <>
-      {session.role === 'student' ? (
-        <StudentPortal name={session.name} onLogout={askSignOut} />
-      ) : (
-        <AdminPanel username={session.name} onLogout={askSignOut} />
-      )}
+      <AdminPanel username={session.name} onLogout={askSignOut} />
       {confirmSignOut && <SignOutDialog onConfirm={signOut} onCancel={cancelSignOut} />}
     </>
   );

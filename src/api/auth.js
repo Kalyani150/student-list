@@ -1,11 +1,11 @@
 const API = import.meta.env.VITE_API_URL ?? '';
 const KEY = 'eduadmin_session';
 
-// Session = { token, role: 'admin' | 'student', name }, kept in localStorage so a refresh stays signed in.
+// Session = { token, role: 'admin', name }, kept in localStorage so a refresh stays signed in.
 export function getSession() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    return s?.token && s?.role ? s : null;
+    return s?.token && s?.role === 'admin' ? s : null; // old student sessions are ignored
   } catch {
     return null;
   }
@@ -31,7 +31,7 @@ export function clearSession() {
 export class AuthError extends Error {
   constructor(message, errors) {
     super(message);
-    this.errors = errors; // field -> message (registration validation)
+    this.errors = errors;
   }
 }
 
@@ -59,9 +59,3 @@ async function post(path, body) {
 }
 
 export const adminLogin = (username, password) => post('/api/auth/login', { username, password });
-export const studentLogin = (email, password) => post('/api/auth/student/login', { email, password });
-export const studentRegister = (details) => post('/api/auth/student/register', details);
-
-// Password reset (students). Both resolve to { message }.
-export const forgotPassword = (email) => postJson('/api/auth/student/forgot', { email });
-export const resetPassword = (token, password) => postJson('/api/auth/student/reset', { token, password });

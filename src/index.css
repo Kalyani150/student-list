@@ -1,1 +1,12 @@
 @import 'tailwindcss';
+
+/* Tailwind v4 resets buttons to the default arrow cursor; show the hand on anything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  select,
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+}

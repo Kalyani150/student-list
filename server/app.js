@@ -3,7 +3,6 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import studentRoutes from './routes/students.js';
-import studentAuthRoutes from './routes/studentAuth.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { login, me, requireAuth } from './middleware/auth.js';
 
@@ -39,7 +38,6 @@ const withDB = async (req, res, next) => {
     next(err);
   }
 };
-app.use('/api/auth/student', withDB, studentAuthRoutes);
 app.use('/api/students', requireAuth('admin'), withDB, studentRoutes);
 app.use('/api', notFound); // unknown API routes -> JSON 404
 
