@@ -74,7 +74,7 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
           icon={BookIcon}
           label="My course"
           value={profile.course}
-          valueClass="text-lg sm:text-xl"
+          valueClass="text-lg leading-snug break-words sm:text-xl"
           hint="Course you are enrolled in"
           tone="bg-indigo-50 text-indigo-600"
           action="View profile"
@@ -93,7 +93,7 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
           icon={PhoneIcon}
           label="Phone"
           value={profile.phone}
-          valueClass="text-lg sm:text-xl"
+          valueClass="truncate text-lg sm:text-xl"
           hint="Your contact number"
           tone="bg-sky-50 text-sky-600"
           action="Update phone"
@@ -103,7 +103,7 @@ function StudentDashboard({ profile, onEdit, onNavigate }) {
           icon={UserIcon}
           label="Member since"
           value={monthYear(profile.createdAt)}
-          valueClass="text-lg sm:text-xl"
+          valueClass="truncate text-lg sm:text-xl"
           hint={`Registered on ${formatDate(profile.createdAt)}`}
           tone="bg-emerald-50 text-emerald-600"
           action="View profile"
